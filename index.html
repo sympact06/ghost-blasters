@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Beat the Gorilla!</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #160a30; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; outline: none; touch-action: none; }
+  #loading { position: fixed; inset: 0; display: flex; flex-direction: column; gap: 24px; align-items: center; justify-content: center;
+    background: #160a30; color: #fff; font: italic bold 28px sans-serif; text-align: center; }
+  #bar { width: min(480px, 70vw); height: 22px; transform: skewX(-15deg); background: #3a1466; }
+  #fill { width: 0; height: 100%; background: #1fd6c6; }
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="loading"><div id="text">Beat the Gorilla!</div><div id="bar"><div id="fill"></div></div></div>
+<script src="Build/ghostblasters.loader.js"></script>
+<script>
+  const canvas = document.getElementById("unity-canvas"), loading = document.getElementById("loading");
+  // never more than 1080 lines: a sharper screen would only make it slower
+  const density = () => Math.min(window.devicePixelRatio || 1, 1080 / Math.max(1, window.innerHeight));
+  const config = {
+    dataUrl: "Build/ghostblasters.data.unityweb",
+    frameworkUrl: "Build/ghostblasters.framework.js.unityweb",
+    codeUrl: "Build/ghostblasters.wasm.unityweb",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "Battle Square",
+    productName: "Beat the Gorilla!",
+    productVersion: "0.1.0",
+    devicePixelRatio: density()
+  };
+  createUnityInstance(canvas, config, p => document.getElementById("fill").style.width = 100 * p + "%")
+    .then(game => {
+      loading.remove();
+      window.addEventListener("resize", () => game.Module.devicePixelRatio = density());
+      canvas.focus();
+    })
+    .catch(message => document.getElementById("text").textContent = message);
+</script>
+</body>
+</html>
